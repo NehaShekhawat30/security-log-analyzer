@@ -1,0 +1,11 @@
+# Scenario 1: Brute-force SSH attack followed by a successful compromise
+Feb 05 20:15:01 web-server sshd[28410]: Failed password for invalid user admin from 198.51.100.42 port 49152 ssh2
+Feb 05 20:15:03 web-server sshd[28412]: Failed password for invalid user admin from 198.51.100.42 port 49158 ssh2
+Feb 05 20:15:06 web-server sshd[28415]: Failed password for root from 198.51.100.42 port 49164 ssh2
+Feb 05 20:15:10 web-server sshd[28420]: Accepted password for root from 198.51.100.42 port 49170 ssh2
+Feb 05 20:15:11 web-server sshd[28420]: pam_unix(sshd:session): session opened for user root by (uid=0)
+
+# Scenario 2: Unauthorized sudo attempt
+Feb 05 20:22:15 database-srv sudo:   jdoe : TTY=pts/1 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/apt-get update
+Feb 05 20:22:18 database-srv sudo: pam_unix(sudo:auth): authentication failure; logname=jdoe uid=1001 euid=0 tty=/dev/pts/1 ruser=jdoe rhost=  user=jdoe
+Feb 05 20:22:20 database-srv sudo:   jdoe : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
