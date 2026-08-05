@@ -1,0 +1,481 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Logs – Security Log Analyzer{% endblock %}
+
+{% block extra_styles %}
+/* =====================================================
+   Hero Section
+===================================================== */
+.hero {
+  padding: 5rem 0 4rem;
+  text-align: center;
+  position: relative;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0, 212, 255, 0.1);
+  border: 1px solid rgba(0, 212, 255, 0.25);
+  color: var(--accent-cyan);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 0.35rem 1rem;
+  border-radius: 20px;
+  margin-bottom: 1.5rem;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+  margin-bottom: 1rem;
+}
+
+.hero h1 .gradient-text {
+  background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero p.lead {
+  font-size: 1.05rem;
+  color: var(--text-dim);
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.7;
+}
+
+/* =====================================================
+   Upload Zone
+===================================================== */
+.upload-card {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.upload-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(0,212,255,0.04), transparent 60%);
+  pointer-events: none;
+}
+
+.drop-zone {
+  border: 2px dashed rgba(0, 212, 255, 0.3);
+  border-radius: var(--radius);
+  padding: 2.8rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  background: rgba(0, 212, 255, 0.02);
+  position: relative;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 212, 255, 0.06);
+}
+
+.drop-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.drop-icon {
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(139,92,246,0.15));
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.2rem;
+  font-size: 1.8rem;
+  color: var(--accent-cyan);
+  transition: var(--transition);
+}
+
+.drop-zone:hover .drop-icon {
+  transform: scale(1.1);
+  background: linear-gradient(135deg, rgba(0,212,255,0.25), rgba(139,92,246,0.25));
+}
+
+.drop-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
+}
+
+.drop-subtitle {
+  font-size: 0.825rem;
+  color: var(--text-muted);
+}
+
+.file-tags {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.file-tag {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: monospace;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+#file-list-preview {
+  margin-top: 1rem;
+}
+
+.file-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.825rem;
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.file-preview-item i { color: var(--accent-cyan); }
+
+.file-size-tag {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Submit button */
+.btn-analyze {
+  width: 100%;
+  padding: 0.85rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-cyan), #7c3aed);
+  border: none;
+  color: #fff;
+  letter-spacing: 0.3px;
+  transition: var(--transition);
+  box-shadow: 0 4px 20px rgba(0, 212, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-analyze::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.btn-analyze:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 212, 255, 0.35);
+}
+
+.btn-analyze:hover::before { opacity: 1; }
+.btn-analyze:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =====================================================
+   Feature Pills
+===================================================== */
+.features-row {
+  margin-top: 4rem;
+}
+
+.feature-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 50px;
+  padding: 0.65rem 1.2rem;
+  font-size: 0.825rem;
+  color: var(--text-dim);
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.feature-pill:hover {
+  border-color: rgba(255,255,255,0.15);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.feature-pill-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+/* =====================================================
+   Stats strip (below upload card)
+===================================================== */
+.stats-strip {
+  max-width: 640px;
+  margin: 1.5rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.stat-mini {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 0.85rem;
+  text-align: center;
+}
+
+.stat-mini .stat-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  display: block;
+}
+
+.stat-mini .stat-lbl {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">
+      <i class="bi bi-shield-shaded pulse"></i>
+      Powered by Python Regex Engine
+    </div>
+
+    <h1>
+      Analyze Security Logs<br />
+      <span class="gradient-text">Detect Threats Instantly</span>
+    </h1>
+
+    <p class="lead">
+      Upload your <code>.log</code> or <code>.txt</code> files and get a
+      full security analysis — failed logins, brute force detection,
+      unauthorized access, and more.
+    </p>
+
+    <!-- Upload Card -->
+    <div class="upload-card" id="upload-card">
+      <form id="upload-form" action="{{ url_for('analyze') }}" method="POST"
+            enctype="multipart/form-data">
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="log_files" name="log_files"
+                 accept=".log,.txt" multiple required />
+
+          <div class="drop-icon">
+            <i class="bi bi-cloud-arrow-up"></i>
+          </div>
+          <div class="drop-title">Drop your log files here</div>
+          <div class="drop-subtitle">or click to browse files</div>
+
+          <div class="file-tags">
+            <span class="file-tag">.log</span>
+            <span class="file-tag">.txt</span>
+            <span class="file-tag">Multiple files OK</span>
+          </div>
+        </div>
+
+        <!-- File preview list -->
+        <div id="file-list-preview"></div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-analyze mt-3" id="analyze-btn" disabled>
+          <i class="bi bi-search me-2"></i>
+          <span id="btn-label">Select files to begin</span>
+        </button>
+
+        <!-- Demo shortcut -->
+        <div class="text-center mt-3">
+          <a href="{{ url_for('demo') }}" class="text-dim" style="font-size:0.8rem;"
+             id="try-demo-link">
+            <i class="bi bi-play-circle me-1 text-cyan"></i>
+            Or try the <span class="text-cyan fw-600">Live Demo</span> with our sample log
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+
+    <!-- Stats strip -->
+    <div class="stats-strip">
+      <div class="stat-mini">
+        <span class="stat-val">7+</span>
+        <div class="stat-lbl">Threat Patterns</div>
+      </div>
+      <div class="stat-mini">
+        <span class="stat-val">3</span>
+        <div class="stat-lbl">Report Formats</div>
+      </div>
+      <div class="stat-mini">
+        <span class="stat-val">100%</span>
+        <div class="stat-lbl">Stdlib Only</div>
+      </div>
+    </div>
+
+    <!-- Feature pills -->
+    <div class="features-row">
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <div class="feature-pill">
+          <div class="feature-pill-icon" style="background:rgba(239,68,68,0.15);">
+            <i class="bi bi-person-x text-red"></i>
+          </div>
+          Failed Login Detection
+        </div>
+        <div class="feature-pill">
+          <div class="feature-pill-icon" style="background:rgba(245,158,11,0.15);">
+            <i class="bi bi-wifi-off text-yellow"></i>
+          </div>
+          Brute Force Alerts
+        </div>
+        <div class="feature-pill">
+          <div class="feature-pill-icon" style="background:rgba(139,92,246,0.15);">
+            <i class="bi bi-exclamation-triangle text-purple"></i>
+          </div>
+          Unauthorized Access
+        </div>
+        <div class="feature-pill">
+          <div class="feature-pill-icon" style="background:rgba(0,212,255,0.15);">
+            <i class="bi bi-file-earmark-spreadsheet text-cyan"></i>
+          </div>
+          CSV Export
+        </div>
+        <div class="feature-pill">
+          <div class="feature-pill-icon" style="background:rgba(16,185,129,0.15);">
+            <i class="bi bi-globe text-green"></i>
+          </div>
+          IP Tracking
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    const dropZone   = document.getElementById('drop-zone');
+    const fileInput  = document.getElementById('log_files');
+    const preview    = document.getElementById('file-list-preview');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const btnLabel   = document.getElementById('btn-label');
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function renderFiles(files) {
+      preview.innerHTML = '';
+      if (!files || files.length === 0) {
+        analyzeBtn.disabled = true;
+        btnLabel.textContent = 'Select files to begin';
+        return;
+      }
+
+      Array.from(files).forEach(file => {
+        const item = document.createElement('div');
+        item.className = 'file-preview-item';
+        item.innerHTML = `
+          <i class="bi bi-file-text-fill"></i>
+          <span class="text-truncate" style="max-width:320px;">${file.name}</span>
+          <span class="file-size-tag">${formatBytes(file.size)}</span>
+        `;
+        preview.appendChild(item);
+      });
+
+      analyzeBtn.disabled = false;
+      btnLabel.textContent = `Analyze ${files.length} File${files.length > 1 ? 's' : ''}`;
+    }
+
+    fileInput.addEventListener('change', () => renderFiles(fileInput.files));
+
+    // Drag & drop
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, e => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evt => {
+      dropZone.addEventListener(evt, e => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+      });
+    });
+
+    dropZone.addEventListener('drop', e => {
+      const dt = e.dataTransfer;
+      if (dt && dt.files.length) {
+        fileInput.files = dt.files;
+        renderFiles(dt.files);
+      }
+    });
+
+    // Spinner on submit
+    document.getElementById('upload-form').addEventListener('submit', () => {
+      analyzeBtn.disabled = true;
+      btnLabel.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing…';
+    });
+  })();
+</script>
+{% endblock %}

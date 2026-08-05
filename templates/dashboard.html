@@ -1,0 +1,687 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – Security Log Analyzer{% endblock %}
+
+{% block extra_styles %}
+/* =====================================================
+   Page Header
+===================================================== */
+.page-header {
+  padding: 2.5rem 0 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 2rem;
+}
+
+.page-header h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.page-header .meta {
+  font-size: 0.825rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+/* =====================================================
+   KPI Stat Cards
+===================================================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,0.14);
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+}
+
+.kpi-card.kpi-cyan::before   { background: var(--accent-cyan); }
+.kpi-card.kpi-red::before    { background: var(--accent-red); }
+.kpi-card.kpi-yellow::before { background: var(--accent-yellow); }
+.kpi-card.kpi-green::before  { background: var(--accent-green); }
+.kpi-card.kpi-purple::before { background: var(--accent-purple); }
+
+.kpi-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.kpi-icon.cyan   { background: rgba(0,212,255,0.12);  color: var(--accent-cyan); }
+.kpi-icon.red    { background: rgba(239,68,68,0.12);  color: var(--accent-red); }
+.kpi-icon.yellow { background: rgba(245,158,11,0.12); color: var(--accent-yellow); }
+.kpi-icon.green  { background: rgba(16,185,129,0.12); color: var(--accent-green); }
+.kpi-icon.purple { background: rgba(139,92,246,0.12); color: var(--accent-purple); }
+
+.kpi-value {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  margin-bottom: 0.3rem;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.kpi-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+/* =====================================================
+   Section Cards
+===================================================== */
+.section-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.section-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.section-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.07);
+  color: var(--text-dim);
+}
+
+/* =====================================================
+   Severity Bars
+===================================================== */
+.severity-list { padding: 1.2rem 1.5rem; }
+
+.severity-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.severity-row:last-child { margin-bottom: 0; }
+
+.sev-badge {
+  min-width: 75px;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 5px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.sev-badge.CRITICAL { background: rgba(239,68,68,0.2);  color: #fca5a5; }
+.sev-badge.ERROR    { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.sev-badge.WARNING  { background: rgba(139,92,246,0.2); color: #c4b5fd; }
+.sev-badge.INFO     { background: rgba(0,212,255,0.12); color: #67e8f9; }
+
+.sev-bar-wrap {
+  flex: 1;
+  background: rgba(255,255,255,0.05);
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.sev-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease;
+}
+
+.sev-bar.CRITICAL { background: var(--accent-red); }
+.sev-bar.ERROR    { background: var(--accent-yellow); }
+.sev-bar.WARNING  { background: var(--accent-purple); }
+.sev-bar.INFO     { background: var(--accent-cyan); }
+
+.sev-count {
+  min-width: 40px;
+  text-align: right;
+  font-size: 0.825rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+/* =====================================================
+   Top IPs
+===================================================== */
+.ip-list { padding: 0.5rem 1.5rem 1.2rem; }
+
+.ip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  transition: var(--transition);
+}
+
+.ip-row:last-child { border-bottom: none; }
+
+.ip-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.ip-rank.top { background: rgba(239,68,68,0.15); color: #fca5a5; }
+
+.ip-addr {
+  flex: 1;
+  font-family: 'Courier New', monospace;
+  color: var(--text-primary);
+  font-size: 0.825rem;
+}
+
+.ip-count {
+  font-weight: 700;
+  color: var(--accent-red);
+  font-size: 0.825rem;
+}
+
+.ip-bf-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(239,68,68,0.2);
+  color: #fca5a5;
+  letter-spacing: 0.3px;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--text-muted);
+}
+
+.empty-state i { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+
+/* =====================================================
+   Suspicious Events Table
+===================================================== */
+.events-table-wrap {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.events-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.825rem;
+}
+
+.events-table thead th {
+  background: rgba(255,255,255,0.03);
+  padding: 0.8rem 1rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.events-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: var(--transition);
+}
+
+.events-table tbody tr:last-child { border-bottom: none; }
+
+.events-table tbody tr:hover {
+  background: rgba(255,255,255,0.03);
+}
+
+.events-table tbody td {
+  padding: 0.75rem 1rem;
+  color: var(--text-dim);
+  vertical-align: middle;
+  max-width: 260px;
+}
+
+.events-table .raw-cell {
+  font-family: 'Courier New', monospace;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+  color: var(--text-muted);
+}
+
+.events-table .ip-cell {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  color: var(--accent-cyan);
+}
+
+/* Severity pill */
+.sev-pill {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.sev-pill.CRITICAL { background: rgba(239,68,68,0.2);  color: #fca5a5; }
+.sev-pill.ERROR    { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.sev-pill.WARNING  { background: rgba(139,92,246,0.2); color: #c4b5fd; }
+.sev-pill.INFO     { background: rgba(0,212,255,0.12); color: #67e8f9; }
+
+/* =====================================================
+   Download Bar
+===================================================== */
+.download-bar {
+  background: linear-gradient(135deg, rgba(0,212,255,0.07), rgba(139,92,246,0.07));
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.download-bar .dl-label {
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.download-bar .dl-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.btn-dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(0,212,255,0.12);
+  border: 1px solid rgba(0,212,255,0.3);
+  color: var(--accent-cyan);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn-dl:hover {
+  background: rgba(0,212,255,0.2);
+  color: var(--accent-cyan);
+  transform: translateY(-1px);
+}
+
+/* =====================================================
+   Brute Force Alert Banner
+===================================================== */
+.bf-alert {
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.2rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: #fca5a5;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-bottom: 3rem;">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h2>
+          <i class="bi bi-speedometer2 text-cyan me-2"></i>
+          Security Analysis Dashboard
+        </h2>
+        <div class="meta">
+          <i class="bi bi-clock me-1"></i>
+          Generated at {{ generated_at }}
+        </div>
+      </div>
+      <a href="{{ url_for('index') }}" class="btn-outline-cyber btn">
+        <i class="bi bi-arrow-left me-1"></i> New Analysis
+      </a>
+    </div>
+  </div>
+
+  <!-- ======================== Brute Force Banners ======================== -->
+  {% if stats.brute_force_candidates %}
+    {% for ip, count in stats.brute_force_candidates.items() %}
+      <div class="bf-alert">
+        <i class="bi bi-exclamation-octagon-fill"></i>
+        <strong>BRUTE FORCE DETECTED</strong> — IP
+        <code style="background:rgba(239,68,68,0.15); padding:1px 5px; border-radius:3px;">{{ ip }}</code>
+        made <strong>{{ count }}</strong> failed login attempts.
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- ======================== KPI Cards ======================== -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card kpi-cyan">
+      <div class="kpi-icon cyan"><i class="bi bi-journals"></i></div>
+      <div class="kpi-value text-cyan">{{ stats.total_logs | default(0) | int }}</div>
+      <div class="kpi-label">Total Log Entries</div>
+      <div class="kpi-sub">{{ stats.unique_ips }} unique IP addresses</div>
+    </div>
+
+    <div class="kpi-card kpi-red">
+      <div class="kpi-icon red"><i class="bi bi-person-x-fill"></i></div>
+      <div class="kpi-value text-red">{{ stats.failed_logins | default(0) | int }}</div>
+      <div class="kpi-label">Failed Logins</div>
+      <div class="kpi-sub">
+        {% if stats.brute_force_candidates %}
+          {{ stats.brute_force_candidates | length }} brute force source(s)
+        {% else %}
+          No brute force detected
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-yellow">
+      <div class="kpi-icon yellow"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div class="kpi-value text-yellow">
+        {{ stats.severity_counts.get('WARNING', 0) | int }}
+      </div>
+      <div class="kpi-label">Warning Events</div>
+      <div class="kpi-sub">{{ stats.event_type_counts.get('warning', 0) }} general warnings</div>
+    </div>
+
+    <div class="kpi-card kpi-red">
+      <div class="kpi-icon red"><i class="bi bi-radioactive"></i></div>
+      <div class="kpi-value text-red">{{ stats.critical_events | default(0) | int }}</div>
+      <div class="kpi-label">Critical Alerts</div>
+      <div class="kpi-sub">{{ stats.event_type_counts.get('unauthorized_access', 0) }} unauthorized access</div>
+    </div>
+
+    <div class="kpi-card kpi-green">
+      <div class="kpi-icon green"><i class="bi bi-shield-exclamation"></i></div>
+      <div class="kpi-value text-green">{{ stats.suspicious_count | default(0) | int }}</div>
+      <div class="kpi-label">Suspicious Events</div>
+      <div class="kpi-sub">Across all uploaded files</div>
+    </div>
+
+  </div>
+
+  <!-- ======================== Two-Column Row ======================== -->
+  <div class="row g-4 mb-2">
+
+    <!-- Severity Breakdown -->
+    <div class="col-lg-6">
+      <div class="section-card h-100">
+        <div class="section-header">
+          <div class="section-title">
+            <i class="bi bi-bar-chart-fill text-cyan"></i>
+            Severity Breakdown
+          </div>
+          <span class="section-badge">{{ stats.total_logs }} entries</span>
+        </div>
+        <div class="severity-list">
+          {% set total = stats.total_logs if stats.total_logs > 0 else 1 %}
+          {% for level in ['CRITICAL', 'ERROR', 'WARNING', 'INFO'] %}
+            {% set count = stats.severity_counts.get(level, 0) %}
+            {% set pct = ((count / total) * 100) | round(1) %}
+            <div class="severity-row">
+              <span class="sev-badge {{ level }}">{{ level }}</span>
+              <div class="sev-bar-wrap">
+                <div class="sev-bar {{ level }}" style="width: {{ pct }}%;"></div>
+              </div>
+              <span class="sev-count">{{ count }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Suspicious IPs -->
+    <div class="col-lg-6">
+      <div class="section-card h-100">
+        <div class="section-header">
+          <div class="section-title">
+            <i class="bi bi-globe2 text-red"></i>
+            Top Suspicious IPs
+          </div>
+          <span class="section-badge">by failed logins</span>
+        </div>
+        <div class="ip-list">
+          {% set top5 = stats.top_suspicious_ips[:5] %}
+          {% if top5 %}
+            {% for ip, count in top5 %}
+              <div class="ip-row">
+                <div class="ip-rank {% if loop.index <= 3 %}top{% endif %}">
+                  {{ loop.index }}
+                </div>
+                <div class="ip-addr">{{ ip }}</div>
+                {% if ip in stats.brute_force_candidates %}
+                  <span class="ip-bf-badge">BRUTE FORCE</span>
+                {% endif %}
+                <div class="ip-count">{{ count }} fails</div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state">
+              <i class="bi bi-check-circle-fill text-green"></i>
+              <div>No suspicious IP activity detected</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======================== Download Bar ======================== -->
+  <div class="download-bar">
+    <div>
+      <div class="dl-label">
+        <i class="bi bi-download me-2 text-cyan"></i>Download Reports
+      </div>
+      <div class="dl-sub">
+        Generated CSV reports ready for download
+      </div>
+    </div>
+    {% if detail_csv %}
+      <a href="{{ url_for('download_report', filename=detail_csv) }}"
+         class="btn-dl" id="btn-download-details">
+        <i class="bi bi-file-earmark-spreadsheet"></i>
+        Detailed Report
+      </a>
+    {% endif %}
+    {% if summary_csv %}
+      <a href="{{ url_for('download_report', filename=summary_csv) }}"
+         class="btn-dl" id="btn-download-summary">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        Summary Report
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- ======================== Suspicious Events Table ======================== -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">
+        <i class="bi bi-table text-yellow"></i>
+        Suspicious Events
+      </div>
+      <span class="section-badge">
+        showing {{ suspicious_events | length }} of {{ stats.suspicious_count }}
+      </span>
+    </div>
+
+    <div class="events-table-wrap">
+      {% if suspicious_events %}
+        <table class="events-table" id="suspicious-events-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Severity</th>
+              <th>Event Type</th>
+              <th>IP Address</th>
+              <th>Username</th>
+              <th>Source File</th>
+              <th>Timestamp</th>
+              <th>Details</th>
+              <th>Raw Log</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for evt in suspicious_events %}
+              <tr>
+                <td style="color:var(--text-muted); font-size:0.75rem;">
+                  {{ loop.index }}
+                </td>
+                <td>
+                  <span class="sev-pill {{ evt.severity }}">
+                    {{ evt.severity }}
+                  </span>
+                </td>
+                <td>{{ evt.event_type | replace('_', ' ') | title }}</td>
+                <td class="ip-cell">
+                  {{ evt.ip_address if evt.ip_address else '—' }}
+                </td>
+                <td>{{ evt.username if evt.username else '—' }}</td>
+                <td style="font-size:0.78rem; color:var(--text-muted);">
+                  {{ evt.source_file }}
+                </td>
+                <td style="font-size:0.78rem; white-space:nowrap;">
+                  {{ evt.timestamp if evt.timestamp else '—' }}
+                </td>
+                <td style="max-width:180px; font-size:0.78rem;">
+                  {{ evt.details }}
+                </td>
+                <td class="raw-cell" title="{{ evt.raw_line }}">
+                  {{ evt.raw_line }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state" style="padding: 3rem;">
+          <i class="bi bi-shield-check-fill text-green"></i>
+          <div class="fw-600 text-primary">No suspicious events found!</div>
+          <div style="font-size:0.825rem; margin-top:0.4rem;">
+            The uploaded logs appear clean.
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Animate KPI numbers on load
+  document.querySelectorAll('.kpi-value').forEach(el => {
+    const target = parseInt(el.textContent.trim()) || 0;
+    if (target === 0) return;
+    let current = 0;
+    const step = Math.max(1, Math.floor(target / 40));
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current.toLocaleString();
+      if (current >= target) clearInterval(timer);
+    }, 25);
+  });
+
+  // Animate severity bars
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.sev-bar').forEach(bar => {
+      const w = bar.style.width;
+      bar.style.width = '0';
+      setTimeout(() => { bar.style.width = w; }, 100);
+    });
+  });
+</script>
+{% endblock %}

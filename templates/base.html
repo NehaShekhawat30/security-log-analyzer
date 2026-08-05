@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Security Log Analyzer{% endblock %}</title>
+  <meta name="description"
+    content="Security Log Analyzer – Detect failed logins, unauthorized access, and critical security events from log files." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    rel="stylesheet" />
+
+  <!-- Bootstrap Icons -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet" />
+
+  <style>
+    /* =====================================================
+       Design Tokens
+    ===================================================== */
+    :root {
+      --bg-dark:       #0a0e1a;
+      --bg-card:       #111827;
+      --bg-card-hover: #1a2235;
+      --border-subtle: rgba(255,255,255,0.07);
+      --accent-cyan:   #00d4ff;
+      --accent-green:  #10b981;
+      --accent-yellow: #f59e0b;
+      --accent-red:    #ef4444;
+      --accent-purple: #8b5cf6;
+      --text-primary:  #f1f5f9;
+      --text-muted:    #64748b;
+      --text-dim:      #94a3b8;
+      --radius:        12px;
+      --radius-lg:     18px;
+      --shadow-glow:   0 0 40px rgba(0, 212, 255, 0.08);
+      --transition:    all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* =====================================================
+       Base
+    ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,212,255,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 90%, rgba(139,92,246,0.04) 0%, transparent 50%);
+    }
+
+    /* =====================================================
+       Navbar
+    ===================================================== */
+    .navbar {
+      background: rgba(10, 14, 26, 0.85) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.3px;
+      color: var(--text-primary) !important;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .nav-link {
+      color: var(--text-dim) !important;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: var(--transition);
+      padding: 0.4rem 0.85rem !important;
+      border-radius: 6px;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--text-primary) !important;
+      background: rgba(255,255,255,0.06);
+    }
+
+    .nav-link i { margin-right: 5px; }
+
+    /* Badge on nav */
+    .nav-badge {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================
+       Cards
+    ===================================================== */
+    .card-dark {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      transition: var(--transition);
+    }
+
+    .card-dark:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255,255,255,0.12);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* =====================================================
+       Buttons
+    ===================================================== */
+    .btn-cyber {
+      background: linear-gradient(135deg, var(--accent-cyan), #0099bb);
+      color: #0a0e1a;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 10px;
+      padding: 0.7rem 1.8rem;
+      transition: var(--transition);
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 20px rgba(0, 212, 255, 0.25);
+    }
+
+    .btn-cyber:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 212, 255, 0.4);
+      color: #0a0e1a;
+    }
+
+    .btn-cyber:active { transform: translateY(0); }
+
+    .btn-outline-cyber {
+      background: transparent;
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: 8px;
+      padding: 0.5rem 1.2rem;
+      transition: var(--transition);
+    }
+
+    .btn-outline-cyber:hover {
+      background: rgba(0, 212, 255, 0.1);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* =====================================================
+       Alerts / Flash Messages
+    ===================================================== */
+    .flash-container { position: relative; z-index: 10; }
+
+    .alert {
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+    }
+
+    .alert-danger  { background: rgba(239,68,68,0.12);  border-color: rgba(239,68,68,0.3);  color: #fca5a5; }
+    .alert-warning { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.3); color: #fcd34d; }
+    .alert-success { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
+    .alert-info    { background: rgba(0,212,255,0.10);  border-color: rgba(0,212,255,0.3);  color: #67e8f9; }
+
+    /* =====================================================
+       Footer
+    ===================================================== */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(10,14,26,0.6);
+      backdrop-filter: blur(10px);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 1.2rem 0;
+      margin-top: auto;
+    }
+
+    footer a { color: var(--accent-cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* =====================================================
+       Scrollbar
+    ===================================================== */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a5568; }
+
+    /* =====================================================
+       Utility
+    ===================================================== */
+    .text-cyan   { color: var(--accent-cyan) !important; }
+    .text-green  { color: var(--accent-green) !important; }
+    .text-yellow { color: var(--accent-yellow) !important; }
+    .text-red    { color: var(--accent-red) !important; }
+    .text-purple { color: var(--accent-purple) !important; }
+    .text-dim    { color: var(--text-dim) !important; }
+
+    .fw-600 { font-weight: 600; }
+    .fw-700 { font-weight: 700; }
+    .fw-800 { font-weight: 800; }
+
+    /* Glow pulse animation */
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.5; }
+    }
+    .pulse { animation: pulse-glow 2s ease-in-out infinite; }
+
+    {% block extra_styles %}{% endblock %}
+  </style>
+</head>
+
+<body class="d-flex flex-column">
+
+  <!-- ====================== Navbar ====================== -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('index') }}" id="nav-brand">
+        <div class="brand-icon">
+          <i class="bi bi-shield-lock-fill text-white"></i>
+        </div>
+        SecLog <span class="text-cyan">Analyzer</span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button"
+        data-bs-toggle="collapse" data-bs-target="#mainNav"
+        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list text-white fs-4"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-center gap-1">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+               href="{{ url_for('index') }}" id="nav-home">
+              <i class="bi bi-house-door"></i> Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+               href="{{ url_for('dashboard') }}" id="nav-dashboard">
+              <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item ms-2">
+            <span class="nav-badge">
+              <i class="bi bi-activity pulse"></i> Live
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ====================== Flash Messages ====================== -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        <div class="container mt-3">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              <i class="bi bi-{% if category == 'danger' %}exclamation-octagon
+                {% elif category == 'warning' %}exclamation-triangle
+                {% elif category == 'success' %}check-circle
+                {% else %}info-circle{% endif %} me-2"></i>
+              {{ message }}
+              <button type="button" class="btn-close btn-close-white opacity-50"
+                data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ====================== Main Content ====================== -->
+  <main class="flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ====================== Footer ====================== -->
+  <footer>
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>
+        <i class="bi bi-shield-check me-1 text-cyan"></i>
+        &copy; {{ now.year if now else 2024 }} Security Log Analyzer &mdash; MIT License
+      </span>
+      <span>Built with Python &amp; Flask &nbsp;|&nbsp; PEP8 Compliant</span>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
