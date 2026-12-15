@@ -70,7 +70,7 @@ security-log-analyzer/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/security-log-analyzer.git
+git clone https://github.com/NehaShekhawat30/security-log-analyzer.git
 cd security-log-analyzer
 
 # 2. (Optional) Create and activate a virtual environment
