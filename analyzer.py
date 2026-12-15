@@ -16,6 +16,7 @@ License: MIT
 """
 
 import os
+import secrets
 import uuid
 from datetime import datetime
 from flask import (
@@ -28,6 +29,7 @@ from flask import (
     send_file,
     session,
 )
+from werkzeug.utils import secure_filename
 
 # Import existing modules (no modification needed)
 from parser import parse_multiple_files
@@ -44,7 +46,7 @@ from report_generator import (
 # =============================================================================
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "sec-log-analyzer-dev-key-2024")
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 # Directories
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -139,8 +141,13 @@ def analyze():
 
     for file in uploaded_files:
         if file and file.filename and allowed_file(file.filename):
-            # Use a UUID prefix to avoid filename collisions
-            safe_name = f"{uuid.uuid4().hex}_{file.filename}"
+            # Normalize the client-supplied name before using it on disk.
+            # The UUID prevents collisions between repeated uploads.
+            cleaned_name = secure_filename(file.filename)
+            if not cleaned_name:
+                rejected_files.append(file.filename)
+                continue
+            safe_name = f"{uuid.uuid4().hex}_{cleaned_name}"
             dest_path = os.path.join(UPLOAD_FOLDER, safe_name)
             file.save(dest_path)
             saved_paths.append(dest_path)
