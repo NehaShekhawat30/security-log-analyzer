@@ -145,6 +145,24 @@ Then open your browser at: **http://127.0.0.1:5000**
 
 ---
 
+## Tests and CI
+
+Run the parser regression suite locally:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs this test suite on pushes and pull requests targeting `main`.
+
+## Security Notes
+
+- Flask uses a cryptographically random secret when `SECRET_KEY` is not supplied. Set a stable, private `SECRET_KEY` in the deployment environment if sessions must survive restarts.
+- Uploaded filenames are normalized with Werkzeug's `secure_filename` and prefixed with a random identifier to avoid path manipulation and collisions.
+- This is a portfolio/demo application. Add authentication, authorization, CSRF protection, upload malware scanning, retention limits, and production-grade session configuration before exposing it to untrusted users.
+
+---
+
 ## Future Improvements
 
 - [ ] **Real-time log tailing** — Stream live logs via WebSockets
