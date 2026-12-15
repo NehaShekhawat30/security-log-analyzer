@@ -33,6 +33,7 @@ from werkzeug.utils import secure_filename
 
 # Import existing modules (no modification needed)
 from parser import parse_multiple_files
+from correlation import correlate_incidents
 from report_generator import (
     compute_statistics,
     export_to_csv,
@@ -206,6 +207,7 @@ def analyze():
         "usernames_targeted": stats["usernames_targeted"],
     }
     session["suspicious_events"] = suspicious_events
+    session["incident_findings"] = [finding.to_dict() for finding in correlate_incidents(all_entries)]
     session["detail_csv"] = os.path.basename(detail_csv)
     session["summary_csv"] = os.path.basename(summary_csv)
     session["generated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -232,6 +234,7 @@ def dashboard():
         return redirect(url_for("index"))
 
     suspicious_events = session.get("suspicious_events", [])
+    incident_findings = session.get("incident_findings", [])
     detail_csv = session.get("detail_csv", "")
     summary_csv = session.get("summary_csv", "")
     generated_at = session.get("generated_at", "")
@@ -240,6 +243,7 @@ def dashboard():
         "dashboard.html",
         stats=stats,
         suspicious_events=suspicious_events,
+        incident_findings=incident_findings,
         detail_csv=detail_csv,
         summary_csv=summary_csv,
         generated_at=generated_at,
@@ -289,6 +293,7 @@ def demo():
         "usernames_targeted": stats["usernames_targeted"],
     }
     session["suspicious_events"] = suspicious_events
+    session["incident_findings"] = [finding.to_dict() for finding in correlate_incidents(all_entries)]
     session["detail_csv"] = os.path.basename(detail_csv)
     session["summary_csv"] = os.path.basename(summary_csv)
     session["generated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
