@@ -559,6 +559,47 @@
 
   </div>
 
+  <!-- ======================== Correlated Incident Findings ======================== -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">
+        <i class="bi bi-diagram-3-fill text-cyan"></i>
+        Correlated Incident Findings
+      </div>
+      <span class="section-badge">{{ incident_findings | length }} finding(s)</span>
+    </div>
+    {% if incident_findings %}
+      <div class="p-3">
+        {% for finding in incident_findings %}
+          <article class="p-3 mb-3 rounded" style="background:rgba(255,255,255,0.025); border:1px solid var(--border-subtle);">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <strong>{{ finding.title }}</strong>
+              <span class="sev-pill {{ 'CRITICAL' if finding.severity == 'CRITICAL' else 'ERROR' if finding.severity == 'HIGH' else 'WARNING' if finding.severity == 'MEDIUM' else 'INFO' }}">
+                {{ finding.severity }} · Risk {{ finding.risk_score }}/100
+              </span>
+            </div>
+            <div class="small mb-2">Source IP: <code>{{ finding.source_ip }}</code></div>
+            <div class="small mb-2 text-muted">MITRE ATT&CK: {{ finding.mitre_techniques | join(', ') }}</div>
+            <ul class="small mb-2">
+              {% for item in finding.evidence %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+            <div class="small"><strong>Analyst action:</strong> {{ finding.recommendation }}</div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-shield-check-fill text-green"></i>
+        <div>No correlated multi-event incidents detected.</div>
+      </div>
+    {% endif %}
+    <div class="px-3 pb-3 small text-muted">
+      Correlation rules are deterministic triage signals, not proof of compromise. Validate evidence before taking action.
+    </div>
+  </div>
+
   <!-- ======================== Download Bar ======================== -->
   <div class="download-bar">
     <div>
